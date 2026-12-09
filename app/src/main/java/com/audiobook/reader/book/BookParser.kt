@@ -130,6 +130,32 @@ object BookParser {
         "aside", "nav", "main", "body", "hr", "br",
     )
 
+    /**
+     * The cover image bytes of an EPUB: the EPUB 3 "cover-image" item, the EPUB 2 `<meta name="cover">`,
+     * or an image item whose id or file name says "cover". Null when there is none.
+     */
+    fun epubCover(file: File): ByteArray? = runCatching {
+        ZipFile(file).use { zip ->
+            fun entry(path: String) = zip.getEntry(path) ?: zip.entries().asSequence().firstOrNull { it.name.equals(path, true) }
+            val container = entry("META-INF/container.xml")?.let { e -> zip.getInputStream(e).use { decode(it.readBytes()) } } ?: return null
+            val opfPath = Jsoup.parse(container, "", Parser.xmlParser()).selectFirst("rootfile")?.attr("full-path") ?: return null
+            val opfDir = opfPath.substringBeforeLast('/', "")
+            val opf = Jsoup.parse(entry(opfPath)?.let { e -> zip.getInputStream(e).use { decode(it.readBytes()) } } ?: return null, "", Parser.xmlParser())
+            val images = opf.select("manifest > item").filter { it.attr("media-type").startsWith("image/") }
+            val metaId = opf.select("metadata > meta").firstOrNull { it.attr("name") == "cover" }?.attr("content")
+            val item = images.firstOrNull { "cover-image" in it.attr("properties").split(' ') }
+                ?: images.firstOrNull { it.attr("id") == metaId }
+                ?: images.firstOrNull { "cover" in it.attr("id").lowercase() || "cover" in it.attr("href").lowercase() }
+                ?: return null
+            val href = URLDecoder.decode(item.attr("href"), "UTF-8")
+            val path = if (opfDir.isEmpty()) href else "$opfDir/$href"
+            val normalized = ArrayList<String>().also { parts ->
+                path.split('/').forEach { if (it == "..") { if (parts.isNotEmpty()) parts.removeAt(parts.lastIndex) } else if (it.isNotEmpty() && it != ".") parts += it }
+            }.joinToString("/")
+            entry(normalized)?.let { e -> zip.getInputStream(e).use { it.readBytes() } }
+        }
+    }.getOrNull()
+
     fun parseEpub(file: File, fallbackTitle: String): BookContent {
         ZipFile(file).use { zip ->
             fun read(path: String): String? {
@@ -219,6 +245,7 @@ object BookParser {
         fun flush() {
             val t = TextCleaner.normalizeSpaces(sb.toString())
             if (t.isNotEmpty() && t.any { it.isLetterOrDigit() }) out += t
+            else if (TextCleaner.isSceneBreak(t)) TextCleaner.addSceneBreak(out)
             sb.setLength(0)
         }
 
@@ -232,6 +259,9 @@ object BookParser {
                             flush()
                             walk(node)
                             flush()
+                        } else if (tag == "hr") {
+                            flush()
+                            TextCleaner.addSceneBreak(out)
                         } else if (tag == "img") {
                             // skip images; alt text is rarely useful when read aloud
                         } else {
@@ -327,6 +357,17 @@ object TextCleaner {
     // Gutenberg-style _italics_
     private val EMPHASIS = Regex("""(?<![\p{L}\d])_([^_\n]{1,200})_(?![\p{L}\d])""")
 
+    /** "* * *", "#", "~~~", "• • •": a line that only separates two scenes. */
+    private val SCENE_BREAK = Regex("""^[*#~•·◇◆❦⁂=_—–-](\s*[*#~•·◇◆❦⁂=_—–-]){0,9}$""")
+    const val SCENE_BREAK_MARK = "* * *"
+
+    fun isSceneBreak(line: String) = line.isNotEmpty() && line.length <= 30 && SCENE_BREAK.matches(line)
+
+    /** Adds a scene-break paragraph, never at the start and never twice in a row. */
+    fun addSceneBreak(out: MutableList<String>) {
+        if (out.isNotEmpty() && out.last() != SCENE_BREAK_MARK) out += SCENE_BREAK_MARK
+    }
+
     fun normalizeSpaces(s: String): String =
         s.replace('\n', ' ').replace(SPACES, " ").replace(EMPHASIS, "$1").replace("­", "").trim()
 
@@ -349,6 +390,7 @@ object TextCleaner {
         fun flush() {
             val t = normalizeSpaces(sb.toString())
             if (t.isNotEmpty() && t.any { it.isLetterOrDigit() }) out += t
+            else if (isSceneBreak(t)) addSceneBreak(out)
             sb.setLength(0)
         }
         val trimmed = lines.map { it.trim() }

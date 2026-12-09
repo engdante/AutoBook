@@ -36,7 +36,7 @@ data class Mp3State(
 }
 
 /**
- * In-app player for exported MP3 audiobooks. The ExoPlayer lives here (application scope);
+ * In-app player for exported audiobooks (MP3 per chapter, or M4B played chapter by chapter). The ExoPlayer lives here (application scope);
  * [Mp3PlaybackService] wraps it in a MediaSession for the notification, lock screen and headset buttons.
  */
 object Mp3Player {
@@ -103,6 +103,15 @@ object Mp3Player {
             MediaItem.Builder()
                 .setMediaId("${job.id}#$i")
                 .setUri(Uri.parse(f.uri))
+                .apply {
+                    // M4B: every chapter is a span of the same file.
+                    if (f.startMs >= 0) setClippingConfiguration(
+                        MediaItem.ClippingConfiguration.Builder()
+                            .setStartPositionMs(f.startMs)
+                            .apply { if (i < files.lastIndex && f.endMs > f.startMs) setEndPositionMs(f.endMs) }
+                            .build()
+                    )
+                }
                 .setMediaMetadata(
                     MediaMetadata.Builder()
                         .setTitle(f.title)
@@ -129,7 +138,13 @@ object Mp3Player {
     fun play() {
         if (player.mediaItemCount == 0) return
         // The service keeps playback alive in the background and shows the media notification.
-        ctx.startService(Intent(ctx, Mp3PlaybackService::class.java))
+        // From the background (e.g. an adb intent while the screen is locked) Android refuses to start it;
+        // playback still works, and Media3 starts the service once a controller connects.
+        try {
+            ctx.startService(Intent(ctx, Mp3PlaybackService::class.java))
+        } catch (e: IllegalStateException) {
+            android.util.Log.w("Mp3Player", "cannot start the playback service now", e)
+        }
         if (player.playbackState == Player.STATE_ENDED) player.seekTo(0, 0)
         player.play()
     }

@@ -32,6 +32,7 @@ import androidx.compose.material.icons.outlined.AudioFile
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import com.audiobook.reader.export.ExportManager
+import androidx.compose.material.icons.outlined.Coffee
 import androidx.compose.material.icons.outlined.Tune
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
@@ -40,6 +41,7 @@ import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExtendedFloatingActionButton
 import androidx.compose.material3.FilledIconButton
+import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.LargeTopAppBar
@@ -69,6 +71,9 @@ import com.audiobook.reader.player.Settings
 import com.audiobook.reader.tts.ModelManager
 import com.audiobook.reader.tts.ModelStatus
 
+/** Where users can support the project. */
+const val SUPPORT_URL = "https://buymeacoffee.com/engdante"
+
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun LibraryScreen(onOpen: (String) -> Unit, onOpenMp3: (com.audiobook.reader.export.ExportJob?) -> Unit, onAdd: () -> Unit) {
@@ -90,6 +95,19 @@ fun LibraryScreen(onOpen: (String) -> Unit, onOpenMp3: (com.audiobook.reader.exp
             LargeTopAppBar(
                 title = { Text("Audiobooks") },
                 actions = {
+                    val uriHandler = androidx.compose.ui.platform.LocalUriHandler.current
+                    FilledTonalButton(
+                        onClick = { runCatching { uriHandler.openUri(SUPPORT_URL) } },
+                        contentPadding = androidx.compose.foundation.layout.PaddingValues(horizontal = 12.dp, vertical = 6.dp),
+                        colors = androidx.compose.material3.ButtonDefaults.filledTonalButtonColors(
+                            containerColor = androidx.compose.ui.graphics.Color(0xFFFFDD00),
+                            contentColor = androidx.compose.ui.graphics.Color(0xFF1B1B1B),
+                        ),
+                    ) {
+                        Icon(Icons.Outlined.Coffee, null, Modifier.size(18.dp))
+                        Spacer(Modifier.width(6.dp))
+                        Text("Buy me a coffee")
+                    }
                     IconButton(onClick = { showSettings = true }) { Icon(Icons.Outlined.Tune, "Voice settings") }
                 },
                 scrollBehavior = scroll,
@@ -106,7 +124,7 @@ fun LibraryScreen(onOpen: (String) -> Unit, onOpenMp3: (com.audiobook.reader.exp
             if (mp3.jobId != null && (mp3.playing || player.book == null || !player.playing)) {
                 MiniPlayer(
                     title = mp3.title,
-                    subtitle = "MP3 · ${mp3.chapterTitle}",
+                    subtitle = mp3.chapterTitle,
                     playing = mp3.playing,
                     onToggle = { com.audiobook.reader.audio.Mp3Player.toggle() },
                     onClick = { onOpenMp3(null) },
@@ -136,7 +154,7 @@ fun LibraryScreen(onOpen: (String) -> Unit, onOpenMp3: (com.audiobook.reader.exp
             if (exports.isNotEmpty()) {
                 item {
                     Text(
-                        "MP3 audiobooks", style = MaterialTheme.typography.titleSmall,
+                        "Audiobooks", style = MaterialTheme.typography.titleSmall,
                         color = MaterialTheme.colorScheme.primary, modifier = Modifier.padding(top = 4.dp),
                     )
                 }
@@ -293,7 +311,7 @@ private fun BookCard(meta: BookMeta, position: Int, active: Boolean, onClick: ()
                 IconButton(onClick = { menu = true }) { Icon(Icons.Filled.MoreVert, "More") }
                 DropdownMenu(expanded = menu, onDismissRequest = { menu = false }) {
                     DropdownMenuItem(
-                        text = { Text("Create MP3 audiobook") },
+                        text = { Text("Create audiobook") },
                         leadingIcon = { Icon(Icons.Outlined.AudioFile, null) },
                         onClick = { menu = false; onExport() },
                     )

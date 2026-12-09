@@ -13,6 +13,8 @@ import androidx.core.content.ContextCompat
 import com.audiobook.reader.book.BookRepository
 import com.audiobook.reader.book.LoadedBook
 import com.audiobook.reader.tts.ModelManager
+import com.audiobook.reader.tts.Loudness
+import com.audiobook.reader.tts.Pauses
 import com.audiobook.reader.tts.TtsEngine
 import kotlinx.coroutines.CoroutineExceptionHandler
 import kotlinx.coroutines.CoroutineScope
@@ -99,7 +101,9 @@ object PlayerController {
         stop()
         val book = BookRepository.load(bookId)
         BookRepository.touch(bookId)
-        val pos = BookRepository.position(bookId).coerceIn(0, (book.segments.size - 1).coerceAtLeast(0))
+        // A new book starts after its front matter (copyright, contents…); the reader can still scroll back.
+        val saved = BookRepository.positions.value[bookId] ?: book.firstContentSegment
+        val pos = saved.coerceIn(0, (book.segments.size - 1).coerceAtLeast(0))
         _state.value = PlayerState(book = book, current = pos)
     }
 
@@ -265,12 +269,13 @@ object PlayerController {
                 var i = from
                 var audioSec = 0.0
                 var computeSec = 0.0
+                val loudness = Loudness(sr)
                 while (i < book.segments.size) {
                     currentCoroutineContext().ensureActive()
                     val seg = book.segments[i]
                     val t0 = SystemClock.elapsedRealtime()
                     val samples = try {
-                        TtsEngine.synthesize(seg.text, settings.voice, settings.speed)
+                        loudness.process(Pauses.trim(TtsEngine.synthesize(seg.text, settings.voice, settings.speed), sr))
                     } catch (e: Exception) {
                         Log.e(TAG, "synthesis failed for #$i", e)
                         FloatArray(0)
@@ -283,11 +288,7 @@ object PlayerController {
                         val f = (audioSec / computeSec).toFloat()
                         _state.update { it.copy(speedFactor = f) }
                     }
-                    val pauseMs = when {
-                        seg.endsChapter -> 1500
-                        seg.endsParagraph -> 450
-                        else -> 120
-                    }
+                    val pauseMs = Pauses.afterMs(seg, Pauses.isHeading(seg, book.chapterStarts[seg.chapter] == i))
                     channel.send(Chunk(i, samples, (sr * pauseMs / 1000.0 / settings.speed).toInt()))
                     i++
                 }

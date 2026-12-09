@@ -41,6 +41,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Slider
+import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -60,6 +61,7 @@ import androidx.compose.ui.unit.dp
 import com.audiobook.reader.book.BookMeta
 import com.audiobook.reader.book.BookRepository
 import com.audiobook.reader.export.ExportEngine
+import com.audiobook.reader.export.ExportFormat
 import com.audiobook.reader.export.ExportJob
 import com.audiobook.reader.export.ExportManager
 import com.audiobook.reader.export.ExportState
@@ -85,7 +87,8 @@ fun ExportDialog(book: BookMeta, onDismiss: () -> Unit) {
     var kokoroVoice by remember { mutableStateOf(settings.voiceId) }
     var pocketVoice by remember { mutableStateOf(pocketVoices.firstOrNull()?.key) }
     var speed by remember { mutableStateOf(settings.speed) }
-    var kbps by remember { mutableStateOf(64) }
+    var format by remember { mutableStateOf(ExportFormat.M4B) }
+    var kbps by remember { mutableStateOf(48) }
     var hours by remember { mutableStateOf<Double?>(null) }
     var voiceMenu by remember { mutableStateOf(false) }
     var addingVoice by remember { mutableStateOf(false) }
@@ -93,8 +96,17 @@ fun ExportDialog(book: BookMeta, onDismiss: () -> Unit) {
     val scope = rememberCoroutineScope()
     val context = LocalContext.current
 
+    var skipMatter by remember { mutableStateOf(true) }
+    var skippable by remember { mutableStateOf<List<String>>(emptyList()) }
+    var loaded by remember { mutableStateOf<com.audiobook.reader.book.LoadedBook?>(null) }
+    val asrStatus by com.audiobook.reader.tts.AsrModel.status.collectAsState()
+    var verify by remember { mutableStateOf(true) }
     LaunchedEffect(book.id) {
-        hours = try { ExportManager.estimateHours(BookRepository.load(book.id)) } catch (_: Exception) { null }
+        loaded = try { BookRepository.load(book.id) } catch (_: Exception) { null }
+        loaded?.let { b -> skippable = com.audiobook.reader.book.BookMatter.label(b.content, b.skipped) }
+    }
+    LaunchedEffect(loaded, skipMatter) {
+        hours = loaded?.let { ExportManager.estimateHours(it, skipMatter) }
     }
     LaunchedEffect(pocketVoices) { if (pocketVoice == null || pocketVoices.none { it.key == pocketVoice }) pocketVoice = pocketVoices.firstOrNull()?.key }
 
@@ -119,14 +131,22 @@ fun ExportDialog(book: BookMeta, onDismiss: () -> Unit) {
 
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text("Create MP3 audiobook") },
+        title = { Text("Create audiobook") },
         text = {
             Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                 Text(book.title, style = MaterialTheme.typography.titleSmall, maxLines = 2, overflow = TextOverflow.Ellipsis)
                 Text(
-                    "One MP3 per chapter in Audiobooks/${ExportManager.OUTPUT_ROOT}. Runs in the background and pauses while you listen in the app.",
+                    "Saved in Audiobooks/${ExportManager.OUTPUT_ROOT}. Runs in the background and pauses while you listen in the app.",
                     style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
+
+                Label("File format")
+                EngineRow(format == ExportFormat.M4B, "M4B audiobook", "One file with chapters and cover · for audiobook players") {
+                    format = ExportFormat.M4B; kbps = 48
+                }
+                EngineRow(format == ExportFormat.MP3, "MP3 per chapter", "Plays everywhere, also in music players and cars") {
+                    format = ExportFormat.MP3; kbps = 64
+                }
 
                 Label("Voice model")
                 EngineRow(engine == ExportEngine.KOKORO, "Kokoro", "Fast · same voices as the player") { engine = ExportEngine.KOKORO }
@@ -174,6 +194,27 @@ fun ExportDialog(book: BookMeta, onDismiss: () -> Unit) {
                                 "Use 5–25 s of one person speaking clearly, without music.",
                                 style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
                             )
+                            SwitchRow(
+                                checked = verify,
+                                title = "Check every sentence",
+                                subtitle = "Listens back with speech recognition and re-reads sentences with missing or wrong words (up to 3 takes). About 25 % slower.",
+                            ) { verify = it }
+                            if (verify) when (val a = asrStatus) {
+                                is ModelStatus.Installed -> {}
+                                is ModelStatus.Downloading -> {
+                                    Text("Downloading speech recognition: ${a.doneMb} of ${a.totalMb} MB", style = MaterialTheme.typography.bodySmall)
+                                    LinearProgressIndicator(progress = { a.progress }, modifier = Modifier.fillMaxWidth())
+                                }
+                                is ModelStatus.Failed -> {
+                                    Text("Download failed: ${a.message}", color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall)
+                                    TextButton(onClick = { com.audiobook.reader.tts.AsrModel.download() }) { Text("Retry") }
+                                }
+                                ModelStatus.NotInstalled -> {
+                                    TextButton(onClick = { com.audiobook.reader.tts.AsrModel.download() }) {
+                                        Text("Download speech recognition (${com.audiobook.reader.tts.AsrModel.APPROX_MB} MB)")
+                                    }
+                                }
+                            }
                         }
                         is ModelStatus.Downloading -> {
                             Text("Downloading Pocket TTS: ${s.doneMb} of ${s.totalMb} MB")
@@ -190,15 +231,26 @@ fun ExportDialog(book: BookMeta, onDismiss: () -> Unit) {
                     }
                 }
 
-                Label("MP3 quality")
+                if (skippable.isNotEmpty()) {
+                    SwitchRow(
+                        checked = skipMatter,
+                        title = "Skip front and back matter",
+                        subtitle = "Leaves out: " + skippable.joinToString(", ") { it.take(40) },
+                    ) { skipMatter = it }
+                }
+
+                Label("Quality")
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    listOf(48 to "48 kbps", 64 to "64 kbps", 96 to "96 kbps").forEach { (k, l) ->
+                    // AAC needs about two thirds of MP3's bitrate for the same quality.
+                    val rates = if (format == ExportFormat.M4B) listOf(32, 48, 64) else listOf(48, 64, 96)
+                    rates.map { it to "$it kbps" }.forEach { (k, l) ->
                         FilterChip(selected = kbps == k, onClick = { kbps = k }, label = { Text(l) })
                     }
                 }
                 hours?.let { h ->
                     val audio = h / (if (engine == ExportEngine.KOKORO) speed else 1f)
-                    val work = audio / (if (engine == ExportEngine.KOKORO) KOKORO_RTF else POCKET_RTF)
+                    val checking = engine == ExportEngine.POCKET && verify && asrStatus is ModelStatus.Installed
+                    val work = audio / (if (engine == ExportEngine.KOKORO) KOKORO_RTF else POCKET_RTF) * (if (checking) 1.25 else 1.0)
                     val mb = audio * 3600 * kbps / 8 / 1024
                     Text(
                         "About ${formatDuration((audio * 3600).toLong())} of audio (~${mb.toInt()} MB). " +
@@ -210,7 +262,11 @@ fun ExportDialog(book: BookMeta, onDismiss: () -> Unit) {
         },
         confirmButton = {
             TextButton(enabled = ready, onClick = {
-                ExportManager.enqueue(book.id, engine, kokoroVoice, pocketVoice, speed, kbps)
+                ExportManager.enqueue(
+                    book.id, engine, kokoroVoice, pocketVoice, speed, kbps, format,
+                    skipMatter = skipMatter,
+                    verify = verify && asrStatus is ModelStatus.Installed,
+                )
                 onDismiss()
             }) { Text("Start") }
         },
@@ -233,6 +289,18 @@ private fun Label(text: String) {
         text, style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.SemiBold,
         color = MaterialTheme.colorScheme.primary, modifier = Modifier.padding(top = 8.dp),
     )
+}
+
+@Composable
+private fun SwitchRow(checked: Boolean, title: String, subtitle: String, onChange: (Boolean) -> Unit) {
+    Row(Modifier.fillMaxWidth().clickable { onChange(!checked) }.padding(vertical = 4.dp), verticalAlignment = Alignment.CenterVertically) {
+        Column(Modifier.weight(1f)) {
+            Text(title)
+            Text(subtitle, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        }
+        Spacer(Modifier.width(8.dp))
+        Switch(checked = checked, onCheckedChange = onChange)
+    }
 }
 
 @Composable
@@ -267,14 +335,15 @@ fun ExportCard(job: ExportJob, onPlay: () -> Unit) {
         }
     }
     if (confirm) {
-        val n = job.chaptersDone
+        val m4b = job.format == ExportFormat.M4B
+        val n = if (m4b) job.files.size.coerceAtMost(1) else job.chaptersDone
         AlertDialog(
             onDismissRequest = { confirm = false },
-            title = { Text("Delete MP3 audiobook?") },
+            title = { Text("Delete ${job.format.label} audiobook?") },
             text = {
                 Text(
-                    if (n > 0) "${job.title}\n\n$n MP3 file${if (n == 1) "" else "s"} in ${ExportManager.outputLocation(job)} " +
-                        "will be deleted from the phone. The book itself stays in the library."
+                    if (n > 0) "${job.title}\n\n" + (if (m4b) "The M4B file" else "$n MP3 file${if (n == 1) "" else "s"}") +
+                        " in ${ExportManager.outputLocation(job)} will be deleted from the phone. The book itself stays in the library."
                     else "${job.title}\n\nNo files were created yet; the entry will be removed."
                 )
             },
@@ -302,7 +371,7 @@ fun ExportCard(job: ExportJob, onPlay: () -> Unit) {
                 Column(Modifier.weight(1f)) {
                     Text(job.title, style = MaterialTheme.typography.titleSmall, maxLines = 1, overflow = TextOverflow.Ellipsis)
                     Text(
-                        "MP3 · ${job.engine.label} · ${job.voiceLabel} · ${job.kbps} kbps",
+                        "${job.format.label} · ${job.engine.label} · ${job.voiceLabel} · ${job.kbps} kbps",
                         style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
                 }
@@ -315,6 +384,7 @@ fun ExportCard(job: ExportJob, onPlay: () -> Unit) {
                         add(if (job.state == ExportState.QUEUED) "Waiting in queue" else job.status ?: "Working…")
                         add("${(job.progress * 100).toInt()}%")
                         if (job.etaSeconds > 0) add("about ${formatDuration(job.etaSeconds)} left")
+                        if (job.verify && job.checked > 0) add("${job.redone} re-read")
                     }
                     Text(parts.joinToString(" · "), style = MaterialTheme.typography.bodySmall, modifier = Modifier.padding(top = 4.dp))
                     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
@@ -323,7 +393,9 @@ fun ExportCard(job: ExportJob, onPlay: () -> Unit) {
                 }
                 ExportState.DONE -> {
                     Text(
-                        "Done · ${job.chaptersTotal} files · ${formatDuration(job.audioSeconds.toLong())} of audio\n${ExportManager.outputLocation(job)}",
+                        "Done · ${if (job.format == ExportFormat.M4B) "${job.chaptersTotal} chapters" else "${job.chaptersTotal} files"} · ${formatDuration(job.audioSeconds.toLong())} of audio" +
+                            (if (job.verify) "\nChecked ${job.checked} sentences · ${job.redone} re-read" + (if (job.doubtful > 0) " · ${job.doubtful} still unclear" else "") else "") +
+                            "\n${ExportManager.outputLocation(job)}",
                         style = MaterialTheme.typography.bodySmall,
                     )
                     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
@@ -342,7 +414,7 @@ fun ExportCard(job: ExportJob, onPlay: () -> Unit) {
                 ExportState.FAILED, ExportState.CANCELLED -> {
                     Text(
                         if (job.state == ExportState.FAILED) "Failed: ${job.error}"
-                        else "Stopped after ${job.chaptersDone} of ${job.chaptersTotal} chapters (finished files are kept)",
+                        else "Stopped after ${job.chaptersDone} of ${job.chaptersTotal} chapters (finished ${if (job.format == ExportFormat.M4B) "chapters" else "files"} are kept)",
                         style = MaterialTheme.typography.bodySmall,
                         color = if (job.state == ExportState.FAILED) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurfaceVariant,
                     )

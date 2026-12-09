@@ -47,6 +47,11 @@ object BookRepository {
         _books.value = list
     }
 
+    private const val COVER = "cover.jpg"
+
+    /** The book's own cover as a JPEG (EPUBs imported since covers are kept), or null. */
+    fun cover(id: String): ByteArray? = File(File(booksDir, id), COVER).takeIf { it.isFile }?.readBytes()
+
     fun position(id: String): Int = _positions.value[id] ?: 0
 
     fun savePosition(id: String, segment: Int) {
@@ -113,6 +118,9 @@ object BookRepository {
             )
             if (loaded.segments.isEmpty()) error("No readable text found")
             File(dir, "content.json").writeText(content.toJson())
+            if (format == "epub") {
+                BookParser.epubCover(src)?.let { com.audiobook.reader.export.Cover.normalize(it) }?.let { File(dir, COVER).writeBytes(it) }
+            }
             src.delete()
             val meta = loaded.meta.copy(totalSegments = loaded.segments.size)
             saveIndex(listOf(meta) + _books.value)

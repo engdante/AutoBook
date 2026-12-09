@@ -130,11 +130,12 @@ class PocketEngine(val threads: Int, private val reference: FloatArray, private 
 
     override val sampleRate: Int get() = tts.sampleRate()
 
-    fun synthesize(text: String): FloatArray {
+    /** [steps]: flow-matching steps; more is slower and a little cleaner (5 is the default). */
+    fun synthesize(text: String, steps: Int = 5): FloatArray {
         val cfg = GenerationConfig(
             referenceAudio = reference,
             referenceSampleRate = referenceRate,
-            numSteps = 5,
+            numSteps = steps,
         )
         return tts.generateWithConfig(normalize(text), cfg).samples
     }

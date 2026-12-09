@@ -70,6 +70,8 @@ data class Segment(
     val paragraph: Int,
     val endsParagraph: Boolean,
     val endsChapter: Boolean,
+    /** A scene break ("* * *") follows. */
+    val breakAfter: Boolean = false,
 )
 
 /** A paragraph as the reader shows it: its sentences are segments [firstSegment, lastSegment]. */
@@ -86,7 +88,14 @@ class LoadedBook(val meta: BookMeta, val content: BookContent) {
         val paras = ArrayList<ParagraphRef>()
         val starts = IntArray(content.chapters.size) { -1 }
         content.chapters.forEachIndexed { ci, ch ->
-            val chapterSentences = ch.paragraphs.map { Segmenter.split(it) }.filter { it.isNotEmpty() }
+            // Paragraphs with no words ("* * *", "#", "~") are scene breaks: remembered as a longer pause.
+            val chapterSentences = ArrayList<List<String>>()
+            val breaks = HashSet<Int>()
+            for (p in ch.paragraphs) {
+                val s = Segmenter.split(p)
+                if (s.isNotEmpty()) chapterSentences += s
+                else if (p.isNotBlank() && chapterSentences.isNotEmpty()) breaks += chapterSentences.lastIndex
+            }
             chapterSentences.forEachIndexed { pi, sentences ->
                 val first = segs.size
                 if (starts[ci] < 0) starts[ci] = first
@@ -98,6 +107,7 @@ class LoadedBook(val meta: BookMeta, val content: BookContent) {
                         paragraph = paras.size,
                         endsParagraph = lastInPara,
                         endsChapter = lastInPara && pi == chapterSentences.lastIndex,
+                        breakAfter = lastInPara && pi in breaks,
                     )
                 }
                 paras += ParagraphRef(ci, first, segs.size - 1)
@@ -107,4 +117,11 @@ class LoadedBook(val meta: BookMeta, val content: BookContent) {
         paragraphs = paras
         chapterStarts = starts
     }
+
+    /** Chapters an audiobook leaves out (copyright, contents, about the author, …): see [BookMatter]. */
+    val skipped: BooleanArray by lazy { BookMatter.skipped(content) }
+
+    /** Where reading starts in a book never opened before: past the front matter. */
+    val firstContentSegment: Int
+        get() = chapterStarts.withIndex().firstOrNull { it.value >= 0 && !skipped[it.index] }?.value ?: 0
 }

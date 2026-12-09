@@ -170,7 +170,7 @@ object ModelManager {
         throw IllegalStateException("Too many redirects")
     }
 
-    private fun contentLength(url: String): Long {
+    internal fun contentLength(url: String): Long {
         val c = open(url)
         return try {
             if (c.responseCode !in 200..299) throw IllegalStateException("HTTP ${c.responseCode} for $url")
@@ -181,7 +181,7 @@ object ModelManager {
     }
 
     /** Downloads into [part], resuming a previous partial download when the server allows it. */
-    private suspend fun downloadFile(url: String, part: File, onProgress: (Long) -> Unit) {
+    internal suspend fun downloadFile(url: String, part: File, onProgress: (Long) -> Unit) {
         val existing = if (part.exists()) part.length() else 0L
         val c = open(url, existing)
         try {

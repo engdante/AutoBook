@@ -102,8 +102,10 @@ class MainActivity : ComponentActivity() {
                 }
                 pc.play()
             }
+            // adb: am start -a com.audiobook.reader.action.DOWNLOAD_ASR  (speech recognition for checked exports)
+            "com.audiobook.reader.action.DOWNLOAD_ASR" -> com.audiobook.reader.tts.AsrModel.download()
             "com.audiobook.reader.action.PAUSE" -> com.audiobook.reader.player.PlayerController.pause()
-            // adb shell am start -a com.audiobook.reader.action.EXPORT --es book "sherlock" --es engine pocket
+            // adb shell am start -a com.audiobook.reader.action.EXPORT --es book "sherlock" --es engine pocket [--es format mp3] [--ez verify true] [--ez skipMatter false]
             "com.audiobook.reader.action.EXPORT" -> {
                 val query = intent.getStringExtra("book")?.lowercase() ?: return
                 val book = BookRepository.books.value.firstOrNull { query in it.title.lowercase() } ?: return
@@ -115,7 +117,10 @@ class MainActivity : ComponentActivity() {
                     intent.getIntExtra("voice", s.voiceId),
                     intent.getStringExtra("pocketVoice") ?: com.audiobook.reader.tts.PocketModel.voice(null)?.key,
                     intent.getFloatExtra("speed", s.speed),
-                    intent.getIntExtra("kbps", 64),
+                    intent.getIntExtra("kbps", 48),
+                    if (intent.getStringExtra("format") == "mp3") com.audiobook.reader.export.ExportFormat.MP3 else com.audiobook.reader.export.ExportFormat.M4B,
+                    skipMatter = intent.getBooleanExtra("skipMatter", true),
+                    verify = intent.getBooleanExtra("verify", false) && com.audiobook.reader.tts.AsrModel.isInstalled(),
                 )
             }
             Intent.ACTION_VIEW -> intent.data?.let { incoming.value = it }
