@@ -122,6 +122,10 @@ fun AboutDialog(onDismiss: () -> Unit) {
             Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                 Text("Reads English books aloud with voices that run on your phone. No account, no ads, no tracking; " +
                     "voice models are downloaded once and everything else stays on the device.")
+                Text(
+                    "Auto Book is free software: you can redistribute and modify it under the GNU General Public License v3.0.",
+                    style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
                 Row {
                     TextButton(onClick = { runCatching { uri.openUri(SOURCE_URL) } }) { Text("Source code") }
                     TextButton(onClick = { runCatching { uri.openUri(PRIVACY_URL) } }) { Text("Privacy policy") }

@@ -83,4 +83,4 @@ Products can only be created after a first AAB has been uploaded (any track). To
 4. Production → create release with the same AAB (or a newer one).
 
 ## Licences
-espeak-ng (used for unknown words, through piper-phonemize) is GPL-3.0, so the app as distributed must be available under GPL-3.0-compatible terms with its source code. The repository is public; add a `LICENSE` file (GPL-3.0) to make this explicit. The in-app *About* screen lists all components and links to the source.
+The app is GPL-3.0 (`LICENSE`), as required by espeak-ng (used for unknown words, through piper-phonemize); its source is public on GitHub. The in-app *About* screen states the licence, lists all components and links to the source. GPL allows selling and in-app purchases; it only requires that the source stays available.

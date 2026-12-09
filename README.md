@@ -42,5 +42,9 @@ gradlew bundleRelease       # app/build/outputs/bundle/release/app-release.aab f
 ```
 Package `com.engdante.autobook`, target SDK 36. Release builds are signed with the upload key named in `keystore.properties` (not in git; without it they fall back to the debug key). Publishing steps, store texts and Data safety answers: [play/PLAY_CONSOLE.md](play/PLAY_CONSOLE.md). Privacy policy: [PRIVACY.md](PRIVACY.md).
 
+## License
+Auto Book is free software under the [GNU General Public License v3.0](LICENSE) (it includes espeak-ng, which is GPL-3.0).
+Bundled and downloaded components keep their own licences: sherpa-onnx, Kokoro-82M, misaki, pdfbox-android, Media3/AndroidX (Apache-2.0), ONNX Runtime, jsoup, piper-phonemize, Moonshine (MIT), LAME (LGPL), Pocket TTS model (CC-BY-4.0).
+
 ## Support
 If Auto Book is useful to you, you can support its development at **[buymeacoffee.com/engdante](https://buymeacoffee.com/engdante)**, or with a tip in the app (☕ *Buy me a coffee* in the library; paid through Google Play).
