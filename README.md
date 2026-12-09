@@ -11,7 +11,7 @@ D:\AI\android-tools\sdk\platform-tools\adb.exe install -r AIAudiobook.apk
 
 ## How it works
 - **TTS**: [sherpa-onnx](https://github.com/k2-fsa/sherpa-onnx) 2.0.3 (ONNX Runtime) running **Kokoro-82M v1.0**, 28 English voices (US/UK). Text → phonemes with Kokoro's own pronunciation dictionaries (misaki lexicons, ~180k US / 190k UK words, downloaded with the model), with espeak-ng (piper-phonemize) only for unknown words; years, numbers, Mr./Dr. and Roman chapter numbers are read as words. Word error rate measured with Whisper: 1.9% vs 2.7% with espeak alone.
-- **Model**: downloaded in-app from HuggingFace on first use into `Android/data/com.audiobook.reader/files/models/`:
+- **Model**: downloaded in-app from HuggingFace on first use into `Android/data/com.engdante.autobook/files/models/`:
   - *Kokoro HQ* (fp32, 354 MB) — default. ~1.5× real time with 6 threads on a Dimensity 8400.
   - *Kokoro Fast* (int8, 142 MB) — smaller, but on that phone actually slower (~0.7×).
   - For development you can `adb push` `model.onnx`, `voices.bin`, `tokens.txt` into `models/kokoro-fp32/`.
@@ -32,13 +32,15 @@ D:\AI\android-tools\sdk\platform-tools\adb.exe install -r AIAudiobook.apk
 - **Add book** → pick a file (or *Share / Open with* → Auto Book; shared web text also works).
 - Tap any sentence to jump there. ☰ chapters, ☾ sleep timer, ⚙ voice / speed / text size / model.
 - Book card ⋮ → **Create audiobook** → choose format (M4B / MP3), model, voice, speed, bitrate. Progress, ETA and Stop/Resume appear at the top of the library; **Listen** opens the built-in MP3 player (chapter list, ±30 s, speed 0.8–2×, remembers the position per book, notification / lock-screen / headset controls via Media3). Starting it pauses live reading and vice versa.
-- Automation: `am start -a com.audiobook.reader.action.PLAY` (or `.PAUSE`) `-n com.audiobook.reader/.ui.MainActivity`; export: `-a com.audiobook.reader.action.EXPORT --es book <word from title> --es engine kokoro|pocket [--es format mp3] [--ez verify true] [--ez skipMatter false] [--ei voice N] [--ei kbps 48]`.
+- Automation (**debug builds only**; release builds ignore these intents): `am start -a com.audiobook.reader.action.PLAY` (or `.PAUSE`) `-n com.engdante.autobook/com.audiobook.reader.ui.MainActivity`; export: `-a com.audiobook.reader.action.EXPORT --es book <word from title> --es engine kokoro|pocket [--es format mp3] [--ez verify true] [--ez skipMatter false] [--ei voice N] [--ei kbps 48]`.
 
 ## Build
 ```
 set JAVA_HOME=D:\AI\android-tools\jdk-17.0.21.1+2
-gradlew assembleRelease     # app/build/outputs/apk/release/app-release.apk
+gradlew assembleDebug       # app/build/outputs/apk/debug/app-debug.apk (adb automation enabled)
+gradlew bundleRelease       # app/build/outputs/bundle/release/app-release.aab for Google Play
 ```
+Package `com.engdante.autobook`, target SDK 36. Release builds are signed with the upload key named in `keystore.properties` (not in git; without it they fall back to the debug key). Publishing steps, store texts and Data safety answers: [play/PLAY_CONSOLE.md](play/PLAY_CONSOLE.md). Privacy policy: [PRIVACY.md](PRIVACY.md).
 
 ## Support
-If Auto Book is useful to you, you can support its development at **[buymeacoffee.com/engdante](https://buymeacoffee.com/engdante)** (also the ☕ button in the app's library screen).
+If Auto Book is useful to you, you can support its development at **[buymeacoffee.com/engdante](https://buymeacoffee.com/engdante)**, or with a tip in the app (☕ *Buy me a coffee* in the library; paid through Google Play).

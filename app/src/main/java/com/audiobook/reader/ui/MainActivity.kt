@@ -79,7 +79,13 @@ class MainActivity : ComponentActivity() {
 
     private fun handleIntent(intent: Intent?) {
         android.util.Log.i("MainActivity", "intent: ${intent?.action} ${intent?.data}")
-        when (intent?.action) {
+        // The adb automation actions below (export, delete, play…) exist only in debug builds:
+        // the activity is exported, so in a release build any other app could send them.
+        val action = intent?.action
+        if (action != null && action.startsWith("com.audiobook.reader.action.") && action != ACTION_OPEN_MP3 &&
+            !com.audiobook.reader.BuildConfig.AUTOMATION
+        ) return
+        when (action) {
             ACTION_OPEN_MP3 -> showMp3.value = true
             // adb: am start -a com.audiobook.reader.action.DELETE_MP3  (deletes the files of the latest finished MP3 book)
             "com.audiobook.reader.action.DELETE_MP3" -> lifecycleScope.launch {

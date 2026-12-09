@@ -22,6 +22,7 @@ class App : Application() {
         PlaybackService.createChannel(this)
         PocketModel.init(this)
         com.audiobook.reader.tts.AsrModel.init(this)
+        com.audiobook.reader.support.Tips.init(this)
         ExportManager.init(this)
         ExportService.createChannel(this)
         com.audiobook.reader.audio.Mp3Player.init(this)

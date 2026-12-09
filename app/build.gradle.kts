@@ -1,3 +1,5 @@
+import java.util.Properties
+
 plugins {
     id("com.android.application")
     id("org.jetbrains.kotlin.android")
@@ -6,19 +8,34 @@ plugins {
 
 android {
     namespace = "com.audiobook.reader"
-    compileSdk = 35
+    compileSdk = 36
     ndkVersion = "27.2.12479018"
 
     defaultConfig {
-        applicationId = "com.audiobook.reader"
+        // Play package name: fixed forever after the first upload. (The code namespace stays com.audiobook.reader.)
+        applicationId = "com.engdante.autobook"
         minSdk = 26
-        targetSdk = 35
-        versionCode = 1
-        versionName = "1.0"
+        targetSdk = 36
+        versionCode = 2
+        versionName = "1.1"
 
         ndk {
             // Real phones only; the native TTS libraries are large.
             abiFilters += listOf("arm64-v8a")
+        }
+    }
+
+    // Upload key for Google Play: keystore.properties (not in git) gives storeFile, storePassword, keyAlias, keyPassword.
+    // Without it, release builds are signed with the debug key (fine for installing by hand, refused by Play).
+    val keystoreProps = rootProject.file("keystore.properties").takeIf { it.isFile }?.let { f ->
+        Properties().apply { f.inputStream().use { load(it) } }
+    }
+    signingConfigs {
+        if (keystoreProps != null) create("upload") {
+            storeFile = file(keystoreProps.getProperty("storeFile"))
+            storePassword = keystoreProps.getProperty("storePassword")
+            keyAlias = keystoreProps.getProperty("keyAlias")
+            keyPassword = keystoreProps.getProperty("keyPassword")
         }
     }
 
@@ -27,8 +44,12 @@ android {
             isMinifyEnabled = true
             isShrinkResources = true
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
-            // Signed with the debug key so the APK installs directly.
-            signingConfig = signingConfigs.getByName("debug")
+            signingConfig = signingConfigs.findByName("upload") ?: signingConfigs.getByName("debug")
+            // adb automation intents (export, delete, play…) are for development only: any app could send them.
+            buildConfigField("boolean", "AUTOMATION", "false")
+        }
+        debug {
+            buildConfigField("boolean", "AUTOMATION", "true")
         }
     }
 
@@ -41,6 +62,7 @@ android {
     }
     buildFeatures {
         compose = true
+        buildConfig = true
     }
     externalNativeBuild {
         cmake {
@@ -80,4 +102,7 @@ dependencies {
     implementation("androidx.compose.material3:material3")
     implementation("androidx.compose.material:material-icons-extended")
     implementation("org.jetbrains.kotlinx:kotlinx-coroutines-android:1.9.0")
+
+    // Tips through Google Play
+    implementation("com.android.billingclient:billing-ktx:8.3.0")
 }

@@ -33,6 +33,7 @@ import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import com.audiobook.reader.export.ExportManager
 import androidx.compose.material.icons.outlined.Coffee
+import androidx.compose.material.icons.outlined.Info
 import androidx.compose.material.icons.outlined.Tune
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
@@ -71,9 +72,6 @@ import com.audiobook.reader.player.Settings
 import com.audiobook.reader.tts.ModelManager
 import com.audiobook.reader.tts.ModelStatus
 
-/** Where users can support the project. */
-const val SUPPORT_URL = "https://buymeacoffee.com/engdante"
-
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun LibraryScreen(onOpen: (String) -> Unit, onOpenMp3: (com.audiobook.reader.export.ExportJob?) -> Unit, onAdd: () -> Unit) {
@@ -84,6 +82,8 @@ fun LibraryScreen(onOpen: (String) -> Unit, onOpenMp3: (com.audiobook.reader.exp
     val modelStatus by ModelManager.status(settings.variant).collectAsState()
     val player by PlayerController.state.collectAsState()
     var showSettings by remember { mutableStateOf(false) }
+    var showSupport by remember { mutableStateOf(false) }
+    var showAbout by remember { mutableStateOf(false) }
     var confirmDelete by remember { mutableStateOf<BookMeta?>(null) }
     var exportBook by remember { mutableStateOf<BookMeta?>(null) }
     val exports by ExportManager.jobs.collectAsState()
@@ -95,9 +95,8 @@ fun LibraryScreen(onOpen: (String) -> Unit, onOpenMp3: (com.audiobook.reader.exp
             LargeTopAppBar(
                 title = { Text("Audiobooks") },
                 actions = {
-                    val uriHandler = androidx.compose.ui.platform.LocalUriHandler.current
                     FilledTonalButton(
-                        onClick = { runCatching { uriHandler.openUri(SUPPORT_URL) } },
+                        onClick = { showSupport = true },
                         contentPadding = androidx.compose.foundation.layout.PaddingValues(horizontal = 12.dp, vertical = 6.dp),
                         colors = androidx.compose.material3.ButtonDefaults.filledTonalButtonColors(
                             containerColor = androidx.compose.ui.graphics.Color(0xFFFFDD00),
@@ -109,6 +108,7 @@ fun LibraryScreen(onOpen: (String) -> Unit, onOpenMp3: (com.audiobook.reader.exp
                         Text("Buy me a coffee")
                     }
                     IconButton(onClick = { showSettings = true }) { Icon(Icons.Outlined.Tune, "Voice settings") }
+                    IconButton(onClick = { showAbout = true }) { Icon(Icons.Outlined.Info, "About and licences") }
                 },
                 scrollBehavior = scroll,
             )
@@ -183,6 +183,8 @@ fun LibraryScreen(onOpen: (String) -> Unit, onOpenMp3: (com.audiobook.reader.exp
     }
 
     if (showSettings) VoiceSettingsSheet(onDismiss = { showSettings = false })
+    if (showSupport) SupportDialog(onDismiss = { showSupport = false })
+    if (showAbout) AboutDialog(onDismiss = { showAbout = false })
     exportBook?.let { ExportDialog(it, onDismiss = { exportBook = null }) }
 
     confirmDelete?.let { b ->

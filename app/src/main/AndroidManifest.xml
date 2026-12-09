@@ -66,7 +66,7 @@
             android:foregroundServiceType="specialUse">
             <property
                 android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE"
-                android:value="Long-running on-device text-to-speech rendering of a book into MP3 files, started by the user" />
+                android:value="Long-running on-device text-to-speech rendering of a book into an audiobook file (M4B or MP3), started by the user" />
         </service>
     </application>
 </manifest>
