@@ -6,7 +6,7 @@ Reads English books (PDF, EPUB, TXT) aloud with an on-device neural voice — no
 `AutoBook.apk` (build it, or take it from the GitHub releases) (arm64 phones, Android 8+). On Xiaomi/HyperOS enable *Developer options → Install via USB* first.
 
 ```
-D:\AI\android-tools\sdk\platform-tools\adb.exe install -r AIAudiobook.apk
+D:\AI\GPlay\tools\sdk\platform-tools\adb.exe install -r AIAudiobook.apk
 ```
 
 ## How it works
@@ -36,7 +36,7 @@ D:\AI\android-tools\sdk\platform-tools\adb.exe install -r AIAudiobook.apk
 
 ## Build
 ```
-set JAVA_HOME=D:\AI\android-tools\jdk-17.0.21.1+2
+set JAVA_HOME=D:\AI\GPlay\tools\jdk-17.0.21.1+2
 gradlew assembleDebug       # app/build/outputs/apk/debug/app-debug.apk (adb automation enabled)
 gradlew bundleRelease       # app/build/outputs/bundle/release/app-release.aab for Google Play
 ```

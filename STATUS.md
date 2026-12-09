@@ -23,9 +23,9 @@
 - **Документи**: `PRIVACY.md` (URL за Play: https://github.com/engdante/AutoBook/blob/main/PRIVACY.md), `play/PLAY_CONSOLE.md` (всичко за Play Console), `LICENSE` (GPL-3.0).
 
 ## Подписване (важно)
-- **Upload ключ**: `D:\AI\android-keys\autobook-upload.jks`, alias `upload`.
-- **Паролите**: `D:\AI\android-keys\autobook-keystore.properties`; копие в `keystore.properties` в корена на проекта (игнорира се от git).
-- **Резервно копие**: папката `D:\AI\android-keys\` трябва да се архивира извън компютъра. Никога не се commit-ва.
+- **Upload ключ**: `D:\AI\GPlay\keys\autobook-upload.jks`, alias `upload`.
+- **Паролите**: `D:\AI\GPlay\keys\autobook-keystore.properties`; копие в `keystore.properties` в корена на проекта (игнорира се от git).
+- **Резервно копие**: папката `D:\AI\GPlay\keys\` трябва да се архивира извън компютъра. Никога не се commit-ва.
 
 ## Следващи стъпки (след потвърждаване на профила)
 Подробно: `play/PLAY_CONSOLE.md`.
@@ -45,7 +45,7 @@
 - **Преди инсталиране от Play** debug версията трябва да се деинсталира (различен подпис).
 
 ## Особености при тестване (за следващия агент)
-- **adb**: `D:\AI\android-tools\sdk\platform-tools\adb.exe`; JDK: `D:\AI\android-tools\jdk-17.0.21.1+2`; SDK: `D:\AI\android-tools\sdk` (с cmdline-tools/sdkmanager).
+- **adb**: `D:\AI\GPlay\tools\sdk\platform-tools\adb.exe`; JDK: `D:\AI\GPlay\tools\jdk-17.0.21.1+2`; SDK: `D:\AI\GPlay\tools\sdk` (с cmdline-tools/sdkmanager).
 - **Xiaomi блокира `input tap/keyevent`** (INJECT_EVENTS). UI-то не може да се натиска през adb, освен ако не се включи „USB debugging (Security settings)“.
 - **Нов пакет през USB** изисква потвърждение на екрана: телефонът трябва да е отключен. Обновяване на вече инсталиран пакет минава без потвърждение.
 - **Git Bash** преобразува пътища като `/sdcard/...`: ползвай `MSYS_NO_PATHCONV=1`. Скриптове за телефона пиши с LF (не CRLF).

@@ -4,10 +4,10 @@ Everything Play Console asks for, ready to paste. Package: `com.engdante.autoboo
 
 ## 1. Build the upload bundle
 ```
-set JAVA_HOME=D:\AI\android-tools\jdk-17.0.21.1+2
+set JAVA_HOME=D:\AI\GPlay\tools\jdk-17.0.21.1+2
 gradlew bundleRelease      # app/build/outputs/bundle/release/app-release.aab
 ```
-Signed with the **upload key** `D:\AI\android-keys\autobook-upload.jks` (settings in `keystore.properties`, not in git).
+Signed with the **upload key** `D:\AI\GPlay\keys\autobook-upload.jks` (settings in `keystore.properties`, not in git).
 **Back up both files** (the .jks and `autobook-keystore.properties`) somewhere safe. With Play App Signing (default for new apps) Google keeps the real signing key; if the upload key is lost it can be reset through Play support, but that takes days.
 
 Raise `versionCode` in `app/build.gradle.kts` for every upload.
