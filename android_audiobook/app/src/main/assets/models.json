@@ -1,0 +1,235 @@
+{
+  "schema": 1,
+  "models": [
+    {
+      "id": "kokoro-fp32",
+      "version": "1.0",
+      "kind": "tts",
+      "label": "Kokoro HQ",
+      "description": "Best quality, recommended",
+      "license": "Apache-2.0",
+      "licenseUrl": "https://huggingface.co/hexgrad/Kokoro-82M",
+      "minRamMb": 2048,
+      "recRamMb": 3072,
+      "files": [
+        {
+          "name": "model.onnx",
+          "url": "https://huggingface.co/csukuangfj/kokoro-multi-lang-v1_0/resolve/main/model.onnx",
+          "size": 325560556,
+          "sha256": "b40f62b166ac8164b0627ef48a0b358eda0985e272fb03ef5252e7206305da11"
+        },
+        {
+          "name": "voices.bin",
+          "url": "https://huggingface.co/csukuangfj/kokoro-multi-lang-v1_0/resolve/main/voices.bin",
+          "size": 28200960,
+          "sha256": "1c5a5b983d3d50d8586d437a51f3faa2da7919ce76a013c081e65671a3447c29"
+        },
+        {
+          "name": "tokens.txt",
+          "url": "https://huggingface.co/csukuangfj/kokoro-multi-lang-v1_0/resolve/main/tokens.txt",
+          "size": 687,
+          "sha256": "6ebb6bb288f20f3ae8d004d3c2ca27697da27c037d75e81a60e2a6a663f95425"
+        },
+        {
+          "name": "lexicon-us-en.txt",
+          "url": "https://huggingface.co/csukuangfj/kokoro-multi-lang-v1_0/resolve/main/lexicon-us-en.txt",
+          "optional": true,
+          "size": 5956885,
+          "sha256": "7daaab53a181be9885b853a8582bf1838186317e5dadacbcef9c426d6fa0da14"
+        },
+        {
+          "name": "lexicon-gb-en.txt",
+          "url": "https://huggingface.co/csukuangfj/kokoro-multi-lang-v1_0/resolve/main/lexicon-gb-en.txt",
+          "optional": true,
+          "size": 6366635,
+          "sha256": "c4cbb37316f62210dff52718a7afcaae24f50c032cc75ab47ae67b831d1049e7"
+        }
+      ],
+      "sizeMb": 349
+    },
+    {
+      "id": "kokoro-int8",
+      "version": "1.0",
+      "kind": "tts",
+      "label": "Kokoro Fast",
+      "description": "Smaller download, slightly lower quality (not faster on every phone)",
+      "license": "Apache-2.0",
+      "licenseUrl": "https://huggingface.co/hexgrad/Kokoro-82M",
+      "minRamMb": 2048,
+      "recRamMb": 3072,
+      "files": [
+        {
+          "name": "model.int8.onnx",
+          "url": "https://huggingface.co/csukuangfj/kokoro-int8-multi-lang-v1_0/resolve/main/model.int8.onnx",
+          "size": 114202993,
+          "sha256": "75635ea3b85a32d00094dcdd61a258aba87c160f7c264c304a7b3ae9d734195e"
+        },
+        {
+          "name": "voices.bin",
+          "url": "https://huggingface.co/csukuangfj/kokoro-int8-multi-lang-v1_0/resolve/main/voices.bin",
+          "size": 28200960,
+          "sha256": "1c5a5b983d3d50d8586d437a51f3faa2da7919ce76a013c081e65671a3447c29"
+        },
+        {
+          "name": "tokens.txt",
+          "url": "https://huggingface.co/csukuangfj/kokoro-int8-multi-lang-v1_0/resolve/main/tokens.txt",
+          "size": 687,
+          "sha256": "6ebb6bb288f20f3ae8d004d3c2ca27697da27c037d75e81a60e2a6a663f95425"
+        },
+        {
+          "name": "lexicon-us-en.txt",
+          "url": "https://huggingface.co/csukuangfj/kokoro-int8-multi-lang-v1_0/resolve/main/lexicon-us-en.txt",
+          "optional": true,
+          "size": 5956885,
+          "sha256": "7daaab53a181be9885b853a8582bf1838186317e5dadacbcef9c426d6fa0da14"
+        },
+        {
+          "name": "lexicon-gb-en.txt",
+          "url": "https://huggingface.co/csukuangfj/kokoro-int8-multi-lang-v1_0/resolve/main/lexicon-gb-en.txt",
+          "optional": true,
+          "size": 6366635,
+          "sha256": "c4cbb37316f62210dff52718a7afcaae24f50c032cc75ab47ae67b831d1049e7"
+        }
+      ],
+      "sizeMb": 148
+    },
+    {
+      "id": "moonshine-tiny-en",
+      "version": "1.0",
+      "kind": "asr",
+      "label": "Moonshine Tiny",
+      "description": "Listens back to the narration to catch skipped or garbled words",
+      "license": "MIT",
+      "licenseUrl": "https://huggingface.co/UsefulSensors/moonshine",
+      "minRamMb": 1024,
+      "recRamMb": 2048,
+      "files": [
+        {
+          "name": "preprocess.onnx",
+          "url": "https://huggingface.co/csukuangfj/sherpa-onnx-moonshine-tiny-en-int8/resolve/main/preprocess.onnx",
+          "size": 6800738,
+          "sha256": "f33addce61a143460fe753b5ee5b7db255e5140b5b779c065b94f6c83ff0bf4e"
+        },
+        {
+          "name": "encode.int8.onnx",
+          "url": "https://huggingface.co/csukuangfj/sherpa-onnx-moonshine-tiny-en-int8/resolve/main/encode.int8.onnx",
+          "size": 18249187,
+          "sha256": "8774dfba578de027ec6595c2c654a0836434489bc963a0db124a7f181f571acb"
+        },
+        {
+          "name": "uncached_decode.int8.onnx",
+          "url": "https://huggingface.co/csukuangfj/sherpa-onnx-moonshine-tiny-en-int8/resolve/main/uncached_decode.int8.onnx",
+          "size": 53216096,
+          "sha256": "216737000dd5881a17aa043f6bbd286add33e4c3b0ae257153e2ec15438bdc41"
+        },
+        {
+          "name": "cached_decode.int8.onnx",
+          "url": "https://huggingface.co/csukuangfj/sherpa-onnx-moonshine-tiny-en-int8/resolve/main/cached_decode.int8.onnx",
+          "size": 45264830,
+          "sha256": "2aff28bba6a03d8dcf5c9feac45462629bae37317442299f28115ad09da773f6"
+        },
+        {
+          "name": "tokens.txt",
+          "url": "https://huggingface.co/csukuangfj/sherpa-onnx-moonshine-tiny-en-int8/resolve/main/tokens.txt",
+          "size": 436688,
+          "sha256": "1165c2aeb9f72f457a83be2d459a09054f27490acd9b41bd43794dfd25e296ea"
+        }
+      ],
+      "sizeMb": 118
+    },
+    {
+      "id": "piper-kristin",
+      "version": "1",
+      "kind": "tts",
+      "label": "Kristin (Piper)",
+      "description": "Fast American female voice",
+      "license": "Public domain",
+      "licenseUrl": "https://brycebeattie.com/files/tts/",
+      "files": [
+        {
+          "name": "en_US-kristin-medium.onnx",
+          "url": "https://huggingface.co/csukuangfj/vits-piper-en_US-kristin-medium/resolve/main/en_US-kristin-medium.onnx",
+          "size": 63531507,
+          "sha256": "f9a5c375c70ddc33ccdb3969c76a4d7cc5255ac08119a312b0034a1d07041be6"
+        },
+        {
+          "name": "tokens.txt",
+          "url": "https://huggingface.co/csukuangfj/vits-piper-en_US-kristin-medium/resolve/main/tokens.txt",
+          "size": 940,
+          "sha256": "ef3a7e4a8d1af0c9d4dc45aaae1a6242ebe24a7ed6f3d025a49eb29682784c6d"
+        }
+      ]
+    },
+    {
+      "id": "piper-bryce",
+      "version": "1",
+      "kind": "tts",
+      "label": "Bryce (Piper)",
+      "description": "Fast American male voice",
+      "license": "Public domain",
+      "licenseUrl": "https://brycebeattie.com/files/tts/",
+      "files": [
+        {
+          "name": "vits-piper-en_US-bryce-medium.tar.bz2",
+          "url": "https://github.com/k2-fsa/sherpa-onnx/releases/download/tts-models/vits-piper-en_US-bryce-medium.tar.bz2",
+          "size": 67278133,
+          "sha256": "f35bb77ddecdf229798e850d1c77ded839d4179879be8b90da5f82e7beb538f2",
+          "extract": {
+            "vits-piper-en_US-bryce-medium/en_US-bryce-medium.onnx": "en_US-bryce-medium.onnx",
+            "vits-piper-en_US-bryce-medium/tokens.txt": "tokens.txt"
+          }
+        }
+      ]
+    },
+    {
+      "id": "kitten-micro",
+      "version": "0.8",
+      "kind": "tts",
+      "label": "Lily (Kitten micro)",
+      "description": "Small, fast American female voice",
+      "license": "Apache 2.0",
+      "licenseUrl": "https://github.com/KittenML/KittenTTS",
+      "files": [
+        {
+          "name": "kitten-micro-en-v0_8.tar.bz2",
+          "url": "https://github.com/k2-fsa/sherpa-onnx/releases/download/tts-models/kitten-micro-en-v0_8.tar.bz2",
+          "size": 44423643,
+          "sha256": "85faaea7511ca9d1d2f251fed0a4553bdf0d1ee046102fa60ddd8046c751f76f",
+          "extract": {
+            "kitten-micro-en-v0_8/model.onnx": "model.onnx",
+            "kitten-micro-en-v0_8/voices.bin": "voices.bin",
+            "kitten-micro-en-v0_8/tokens.txt": "tokens.txt"
+          }
+        }
+      ]
+    },
+    {
+      "id": "pocket-tts",
+      "version": "2026-01-26",
+      "kind": "tts",
+      "label": "Pocket TTS (Kyutai)",
+      "description": "Very natural narrator, clones a voice from a recording",
+      "license": "CC BY 4.0 (weights, Kyutai), Apache 2.0 (code)",
+      "licenseUrl": "https://huggingface.co/kyutai/pocket-tts",
+      "files": [
+        {
+          "name": "sherpa-onnx-pocket-tts-2026-01-26.tar.bz2",
+          "url": "https://github.com/k2-fsa/sherpa-onnx/releases/download/tts-models/sherpa-onnx-pocket-tts-2026-01-26.tar.bz2",
+          "size": 168148772,
+          "sha256": "cb2eab02aa70db813129d6d601cd5134ab0fcf55b557d0ee12460f2332200321",
+          "extract": {
+            "sherpa-onnx-pocket-tts-2026-01-26/lm_flow.onnx": "lm_flow.onnx",
+            "sherpa-onnx-pocket-tts-2026-01-26/lm_main.onnx": "lm_main.onnx",
+            "sherpa-onnx-pocket-tts-2026-01-26/encoder.onnx": "encoder.onnx",
+            "sherpa-onnx-pocket-tts-2026-01-26/decoder.onnx": "decoder.onnx",
+            "sherpa-onnx-pocket-tts-2026-01-26/text_conditioner.onnx": "text_conditioner.onnx",
+            "sherpa-onnx-pocket-tts-2026-01-26/vocab.json": "vocab.json",
+            "sherpa-onnx-pocket-tts-2026-01-26/token_scores.json": "token_scores.json",
+            "sherpa-onnx-pocket-tts-2026-01-26/LICENSE": "LICENSE",
+            "sherpa-onnx-pocket-tts-2026-01-26/test_wavs/bria.wav": "bria.wav"
+          }
+        }
+      ]
+    }
+  ]
+}

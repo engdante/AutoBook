@@ -1,0 +1,16 @@
+.gradle/
+build/
+app/build/
+local.properties
+_downloads/
+*.iml
+.idea/
+.cxx/
+app/.cxx/
+*.apk
+*.aab
+# Play upload key settings (passwords): never commit
+keystore.properties
+*.jks
+*.keystore
+.kotlin/
