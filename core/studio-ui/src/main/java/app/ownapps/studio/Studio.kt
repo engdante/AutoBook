@@ -19,6 +19,8 @@ object Studio {
     val APPS = listOf(
         StudioApp("Auto Book", "app.ownapps.autobook", "Reads your e-books aloud, offline."),
         StudioApp("SampleGen Yo", "app.ownapps.samplegenyo", "Describe a sound, get a sound effect."),
+        StudioApp("I Ching", "app.ownapps.iching", "Cast a hexagram and read the classic text."),
+        StudioApp("Brick Builder 3D", "app.ownapps.brickbuilder", "Build with bricks, layer by layer."),
     )
 
     /** The promises for an app without an AI model or download: the same four, the first one without "AI". */
