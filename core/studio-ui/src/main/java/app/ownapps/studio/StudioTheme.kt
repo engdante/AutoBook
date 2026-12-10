@@ -35,6 +35,11 @@ data class Accent(
             Color(0xFF5B4B9A), Color.White, Color(0xFFE4DDF7), Color(0xFF1C1240),
             Color(0xFFC7BAF2), Color(0xFF2B1F5C), Color(0xFF433575), Color(0xFFE4DDF7),
         )
+        /** Brick builder: ochre (mustard yellow, away from the clay secondary). */
+        val Ochre = Accent(
+            Color(0xFF7D5800), Color.White, Color(0xFFFFDEA6), Color(0xFF271900),
+            Color(0xFFF4BE48), Color(0xFF422C00), Color(0xFF5F4100), Color(0xFFFFDEA6),
+        )
         /** I Ching: cinnabar. */
         val Cinnabar = Accent(
             Color(0xFF9A3A22), Color.White, Color(0xFFF8DCD2), Color(0xFF3B0D02),

@@ -58,8 +58,8 @@ class CatalogTest {
     fun shippedCatalogsAreComplete() {
         val root = File(System.getProperty("user.dir")!!).let { if (File(it, "core").isDirectory) it else it.parentFile!!.parentFile!! }
         val found = listOf(
-            "android_audiobook/app/src/main/assets/models.json",
-            "SampleGen Yo/app/src/main/assets/models.json",
+            "autobook/app/src/main/assets/models.json",
+            "samplegenyo/app/src/main/assets/models.json",
         ).map { File(root, it) }.filter { it.isFile }
         assertTrue("no catalogs found from $root", found.isNotEmpty())
         for (f in found) for (e in Catalog.parse(f.readText())) for (file in e.files) {

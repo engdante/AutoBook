@@ -34,7 +34,7 @@
 ## Къде сме
 Приложението е готово за първо качване в Google Play. **Чакаме Google да потвърди профила на разработчика** (Play Console developer verification). Докато това не стане, нищо не може да се качи.
 
-**От 10.12.2026 кодът е в частното монорепо `engdante/ownapps_source`** (старата история: `_old_git/autobook.git`, repo `engdante/AutoBook`). **Публичен код (решено 10.12.2026):** Auto Book е GPL-3.0 заради espeak-ng, затова кодът му остава публичен в `engdante/AutoBook` (About → „Source code“). Работи се тук, в монорепото; `python -I publish_autobook.py` копира последния commit на `android_audiobook/` и нужните модули от `core/` (studio-ui, model-manager, speech) в `_public/AutoBook`, после commit и push там. Същата структура на папките като тук. Политиката: https://engdante.github.io/ownapps/autobook/privacy/.
+**От 10.12.2026 кодът е в частното монорепо `engdante/ownapps_source`** (старата история е в публичното repo `engdante/AutoBook`). **Публичен код (решено 10.12.2026):** Auto Book е GPL-3.0 заради espeak-ng, затова кодът му остава публичен в `engdante/AutoBook` (About → „Source code“). Работи се тук, в монорепото; `python -I publish_autobook.py` копира последния commit на `android_audiobook/` и нужните модули от `core/` (studio-ui, model-manager, speech) в `_public/AutoBook`, после commit и push там. Същата структура на папките като тук. Политиката: https://engdante.github.io/ownapps/autobook/privacy/.
 Последните commit-и в старото repo:
 - `f1ccaf1` – лиценз GPL-3.0
 - `aed85a6` – подготовка за Google Play (API 36, бакшиши през Play Billing, екран About/лицензи)
