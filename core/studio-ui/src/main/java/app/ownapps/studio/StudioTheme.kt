@@ -40,6 +40,11 @@ data class Accent(
             Color(0xFF7D5800), Color.White, Color(0xFFFFDEA6), Color(0xFF271900),
             Color(0xFFF4BE48), Color(0xFF422C00), Color(0xFF5F4100), Color(0xFFFFDEA6),
         )
+        /** Ringtone Gen: raspberry. */
+        val Raspberry = Accent(
+            Color(0xFFA3245E), Color.White, Color(0xFFFFD9E2), Color(0xFF3E0020),
+            Color(0xFFFFB1C8), Color(0xFF5E1135), Color(0xFF7E1F48), Color(0xFFFFD9E2),
+        )
         /** I Ching: cinnabar. */
         val Cinnabar = Accent(
             Color(0xFF9A3A22), Color.White, Color(0xFFF8DCD2), Color(0xFF3B0D02),
